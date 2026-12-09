@@ -1,7 +1,9 @@
 error[invalid-protocol-title]: a title must be a non-empty single line
- --> multi-line-span.wirdigen.yaml:3:3
+ --> multi-line-span.wirdigen.yaml:2:8
   |
-3 | /   a
+2 |   title: |
+  |  ________^
+3 | |   a
 4 | |   b
   | |___^
   |

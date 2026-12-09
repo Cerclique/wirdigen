@@ -268,7 +268,7 @@ mod tests {
         assert_eq!(token("size: \"a +\\tbc\"\n", 4..6), "\"a +\\tbc\"");
         assert_eq!(token("size: 'it''s'\n", 0..1), "'it''s'");
         assert_eq!(token("size: a +\n  bc\n", 4..6), "a +\n  bc");
-        assert_eq!(token("size: |\n  a + bc\n", 4..6), "a + bc");
-        assert_eq!(token("size: >\n  a + bc\n", 4..6), "a + bc");
+        assert_eq!(token("size: |\n  a + bc\n", 4..6), "|\n  a + bc");
+        assert_eq!(token("size: >\n  a + bc\n", 4..6), ">\n  a + bc");
     }
 }
