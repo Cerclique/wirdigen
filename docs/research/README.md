@@ -1,6 +1,6 @@
 # Research notes
 
-Findings gathered while charting the [Wirdigen v1 spec](https://github.com/Cerclique/wirdigen/issues/8). Each note is a snapshot of its sources on the date it states and is not kept up to date. Where a note's recommendation differs from an ADR in `docs/adr/`, the ADR is the decision (for example, ADR 0008 rejects the JSON Schema validation that the prior-art note suggests keeping).
+Findings gathered while charting the [Wirdigen v1 spec](https://github.com/Cerclique/wirdigen/issues/8) and the [Wirdigen editor](https://github.com/Cerclique/wirdigen/issues/252). Each note is a snapshot of its sources on the date it states and is not kept up to date. Where a note's recommendation differs from an ADR in `docs/adr/`, the ADR is the decision (for example, ADR 0008 rejects the JSON Schema validation that the prior-art note suggests keeping).
 
 - [Prior art for declarative protocol descriptions](prior-art-protocol-descriptions.md) ([issue](https://github.com/Cerclique/wirdigen/issues/9)): Kaitai, wsgd, PDL and others; led to ADR 0004.
 - [Wireshark Lua API capabilities and versions](wireshark-lua-api.md) ([issue](https://github.com/Cerclique/wirdigen/issues/10)): branches, Lua versions, ProtoField types, registration and TCP reassembly; led to ADR 0006.
