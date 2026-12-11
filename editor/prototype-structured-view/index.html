@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE — throwaway, never shipped. Answers "How should the structured view look and behave?"
+  Structured views of examples/tracker, switchable with ?variant=A|B|D|F|G|H
+  (or the bottom bar / ← →). ?yaml=side|tab|drawer sets where the YAML view sits.
+  Run from the repo root: python3 -m http.server 8765 -d editor/prototype-structured-view  → http://localhost:8765
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE · Wirdigen structured view</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #fff; --ink: #1d1f23; --muted: #777b84; --line: #e2e2dc;
+    --accent: #2f6fde; --accent-soft: #e6eefc; --err: #d0342c; --err-soft: #fdecea; --warn: #b7791f; --warn-soft: #fdf5e3;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.4 var(--sans); color: var(--ink); background: var(--bg); display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: #24262b; color: #eee; }
+  header .proto-tag { background: #e8b931; color: #222; font-weight: 700; font-size: 11px; padding: 2px 6px; border-radius: 3px; }
+  header .file { font-family: var(--mono); }
+  header .tabs { display: none; margin-left: auto; }
+  body[data-yaml="tab"] header .tabs { display: flex; gap: 4px; }
+  header .tabs button { background: #3a3d44; color: #ddd; border: 0; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+  header .tabs button.on { background: #eee; color: #222; }
+  #status { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  body[data-yaml="tab"] #status { margin-left: 12px; }
+  .cnt { padding: 1px 7px; border-radius: 9px; font-weight: 600; }
+  .cnt.error { background: var(--err); color: #fff; } .cnt.warning { background: var(--warn); color: #fff; } .cnt.ok { background: #3a3d44; color: #aaa; }
+
+  main { flex: 1; display: flex; min-height: 0; }
+  .pane { overflow: auto; position: relative; }
+  #structured { flex: 1; min-width: 0; }
+  #yaml { width: 42%; max-width: 640px; border-left: 1px solid var(--line); background: #fbfbf9; display: flex; flex-direction: column; }
+  body[data-yaml="drawer"] main { flex-direction: column; }
+  body[data-yaml="drawer"] #yaml { width: auto; max-width: none; height: 34%; border-left: 0; border-top: 2px solid var(--line); }
+  body[data-yaml="tab"][data-tab="structured"] #yaml { display: none; }
+  body[data-yaml="tab"][data-tab="yaml"] #structured { display: none; }
+  body[data-yaml="tab"] #yaml { width: auto; max-width: none; flex: 1; }
+
+  .ytitle { padding: 6px 10px; font-family: var(--mono); font-size: 12px; border-bottom: 1px solid var(--line); }
+  .ycode { flex: 1; overflow: auto; font: 12px/1.55 var(--mono); padding: 4px 0; }
+  .yl { display: flex; white-space: pre; cursor: pointer; }
+  .yl:hover { background: #f0f0ea; }
+  .yl .ln { width: 34px; text-align: right; padding-right: 8px; color: #b6b6ad; flex: none; user-select: none; }
+  .yl.comment .yt { color: #8a8f7a; font-style: italic; }
+  .yl.hl { background: var(--accent-soft); }
+  .yl.error .yt { text-decoration: wavy underline var(--err); text-underline-offset: 3px; }
+  .yl.error .ln { color: var(--err); font-weight: 700; }
+  .yl.warning .yt { text-decoration: wavy underline var(--warn); text-underline-offset: 3px; }
+  .yl.warning .ln { color: var(--warn); font-weight: 700; }
+  .problems { border-top: 1px solid var(--line); max-height: 30%; overflow: auto; padding: 6px 10px; font-size: 12px; }
+  .ptitle { font-weight: 600; margin-bottom: 4px; }
+  .prob { padding: 2px 4px; cursor: pointer; border-radius: 3px; }
+  .prob:hover { background: #f0f0ea; }
+  .prob.error b { color: var(--err); } .prob.warning b { color: var(--warn); }
+  .muted { color: var(--muted); }
+
+  /* field editor (shared widget) */
+  .fe { padding: 12px; }
+  .fe.empty { color: var(--muted); padding: 24px; }
+  .fetitle { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+  .fetitle .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; background: #eceae3; color: #555; padding: 2px 6px; border-radius: 3px; vertical-align: middle; }
+  .frow { display: grid; grid-template-columns: 104px 1fr; gap: 8px; align-items: start; margin-bottom: 7px; }
+  .frow > label { padding-top: 5px; color: #555; font-size: 12px; }
+  .fe.compact .frow { grid-template-columns: 86px 1fr; margin-bottom: 4px; }
+  .in { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid #d3d3cc; border-radius: 4px; background: #fff; }
+  .in.mono { font-family: var(--mono); font-size: 12px; }
+  .in.small { width: 60px; }
+  .in.bad { border-color: var(--err); background: var(--err-soft); }
+  .in:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .dmsg { font-size: 12px; margin: 3px 0; padding: 3px 6px; border-radius: 3px; }
+  .dmsg.error { background: var(--err-soft); color: var(--err); } .dmsg.warning { background: var(--warn-soft); color: var(--warn); }
+  .fixbtn { margin-left: 6px; font-size: 11px; border: 1px solid currentColor; background: #fff; color: inherit; border-radius: 10px; padding: 0 7px; }
+  .feactions { margin-top: 12px; display: flex; gap: 6px; }
+  button { font: inherit; cursor: pointer; }
+  .danger { color: var(--err); background: #fff; border: 1px solid #e5b9b6; border-radius: 4px; padding: 3px 10px; }
+  .add { background: #fff; border: 1px dashed #bbb; border-radius: 4px; padding: 2px 8px; color: #555; }
+  .erow { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .x { border: 0; background: none; color: #999; font-size: 16px; }
+  .dbadge { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; flex: none; }
+  .dbadge.error { background: var(--err); } .dbadge.warning { background: var(--warn); }
+
+  #switcher { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; gap: 6px; align-items: center;
+    background: #111; color: #fff; padding: 6px 10px; border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: 12px; }
+  #switcher button { background: #2c2c2c; color: #fff; border: 0; border-radius: 999px; padding: 3px 10px; }
+  #switcher button.on { background: #e8b931; color: #111; }
+  #switcher .vlabel { min-width: 190px; text-align: center; font-weight: 600; }
+  #switcher .sep { width: 1px; height: 16px; background: #444; margin: 0 4px; }
+  #switcher .muted { color: #999; }
+</style>
+</head>
+<body>
+<header>
+  <span class="proto-tag">PROTOTYPE</span>
+  <b>Wirdigen editor</b>
+  <span class="file">examples/tracker/tracker.wirdigen.yaml</span>
+  <span class="tabs"><button id="t-s" onclick="S.tab='structured';rerender()">Structured</button><button id="t-y" onclick="S.tab='yaml';rerender()">YAML</button></span>
+  <span id="status"></span>
+</header>
+<main>
+  <section id="structured" class="pane"></section>
+  <section id="yaml" class="pane"></section>
+</main>
+<div id="switcher"></div>
+<script>
+  // cache-busting so edits to the prototype show on reload
+  // C (blocks) and E (Wireshark mirror) were set aside after the first review; their files stay for the record.
+  for (const f of ['core.js', 'variant-a-outline.js', 'variant-b-packet.js', 'variant-d-graph.js', 'variant-f-grid.js', 'variant-g-ascii.js', 'variant-h-command.js'])
+    document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  document.write(`<link rel="stylesheet" href="variants.css?t=${Date.now()}">`);
+</script>
+<script>
+  const sync = () => { document.getElementById('t-s').className = S.tab === 'structured' ? 'on' : ''; document.getElementById('t-y').className = S.tab === 'yaml' ? 'on' : ''; };
+  const orig = rerender;
+  rerender = function () { orig(); sync(); };
+  rerender();
+</script>
+</body>
+</html>
