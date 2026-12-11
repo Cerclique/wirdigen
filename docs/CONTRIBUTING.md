@@ -89,7 +89,10 @@ make refresh-stress                                     # stress Descriptions in
 on Ubuntu 24.04 and 26.04.
 Both versions must produce the same `dissected.json`. When they can't, a
 `dissected-<major>.<minor>.json` next to it is a documented exception: say why in the pull
-request.
+request. tshark uses the newest exception at or below its own version, else `dissected.json`.
+
+A development tshark (an odd minor version, such as 4.7) skips the built-in protocols snapshot
+check, since `make docker-refresh-protocols` refreshes it from the stable images only.
 
 The CLI's `help` case is also the copy of `wirdigen --help` in the book's
 [CLI chapter](../book/src/cli.md), so re-bless it when you change a flag.

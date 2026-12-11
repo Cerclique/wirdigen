@@ -14,8 +14,9 @@
 //! top-level `_ws.lua.error`; the cut to the protocol's layer is made here instead.
 //!
 //! Both supported Wireshark versions must produce the same `dissected.json`. A version-specific
-//! expectation is a documented exception: `dissected-<major>.<minor>.json` next to it, used only
-//! by that tshark version. `WIRDIGEN_BLESS=1` rewrites the file in use.
+//! expectation is a documented exception: `dissected-<major>.<minor>.json` next to it, used by
+//! that version and every later one up to the next exception. `WIRDIGEN_BLESS=1` rewrites the
+//! file in use.
 //!
 //! The Info column is not in the protocol's layer. A case that carries `info.txt` also checks it
 //! (spec §3.14): one line per packet, the column as tshark's `_ws.col.info` field gives it.
@@ -171,16 +172,6 @@ impl Scratch {
         let stdout = String::from_utf8_lossy(&output.stdout);
         stdout.split_whitespace().nth(2).unwrap_or_default().trim_end_matches('.').to_owned()
     }
-
-    /// The running tshark's `major.minor`.
-    fn tshark_version(&self) -> String {
-        let version = self.tshark_full_version();
-        let mut parts = version.split('.');
-        match (parts.next(), parts.next()) {
-            (Some(major), Some(minor)) if !major.is_empty() => format!("{major}.{minor}"),
-            _ => panic!("cannot read the tshark version from {version:?}"),
-        }
-    }
 }
 
 impl Drop for Scratch {
@@ -244,18 +235,50 @@ fn case_dir(case: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases").join(case)
 }
 
-/// `dissected.json`, or the documented `dissected-<major>.<minor>.json` exception for this tshark.
+/// The expectation in `dir` for this tshark: see [`expectation_name`].
 fn expectation(dir: &Path, scratch: &Scratch) -> PathBuf {
-    let has_exception = fs::read_dir(dir).expect("the corpus case directory exists").any(|entry| {
-        entry.expect("the corpus case directory is readable").file_name().to_string_lossy().starts_with("dissected-")
-    });
-    if has_exception {
-        let specific = dir.join(format!("dissected-{}.json", scratch.tshark_version()));
-        if specific.exists() {
-            return specific;
-        }
+    let names: Vec<String> = fs::read_dir(dir)
+        .expect("the corpus case directory exists")
+        .map(|entry| entry.expect("the corpus case directory is readable").file_name().to_string_lossy().into_owned())
+        .collect();
+    dir.join(expectation_name(names.iter().map(String::as_str), &scratch.tshark_full_version()))
+}
+
+/// Among a case's file `names`, the documented `dissected-<major>.<minor>.json` exception of the
+/// newest version at or below the running tshark's `version`, or else `dissected.json`.
+fn expectation_name<'a>(names: impl IntoIterator<Item = &'a str>, version: &str) -> String {
+    let running = major_minor(version);
+    names
+        .into_iter()
+        .filter_map(|name| {
+            let exception = name.strip_prefix("dissected-")?.strip_suffix(".json")?;
+            Some((major_minor(exception), name))
+        })
+        .filter(|(exception, _)| *exception <= running)
+        .max()
+        .map_or_else(|| "dissected.json".to_owned(), |(_, name)| name.to_owned())
+}
+
+/// A version's major and minor numbers, as numbers so that 4.10 sorts after 4.9.
+fn major_minor(version: &str) -> [u32; 2] {
+    let mut parts = version.split('.').map(str::parse);
+    match (parts.next(), parts.next()) {
+        (Some(Ok(major)), Some(Ok(minor))) => [major, minor],
+        _ => panic!("cannot read a major.minor version from {version:?}"),
     }
-    dir.join("dissected.json")
+}
+
+#[test]
+fn the_expectation_is_the_newest_at_or_below_the_running_version() {
+    let files = ["dissected.json", "dissected-4.6.json", "packets.txt"];
+    assert_eq!(expectation_name(files, "4.4.19"), "dissected.json");
+    assert_eq!(expectation_name(files, "4.6.9"), "dissected-4.6.json");
+    assert_eq!(expectation_name(files, "4.7.4"), "dissected-4.6.json");
+    assert_eq!(expectation_name(files, "4.8.0"), "dissected-4.6.json");
+    let both = ["dissected.json", "dissected-4.6.json", "dissected-4.10.json"];
+    assert_eq!(expectation_name(both, "4.9.1"), "dissected-4.6.json");
+    assert_eq!(expectation_name(both, "4.10.0"), "dissected-4.10.json");
+    assert_eq!(expectation_name(["dissected.json"], "4.8.0"), "dissected.json");
 }
 
 /// The transport a case's packets travel over: TCP for the cases of [`OVER_TCP`].
@@ -488,8 +511,10 @@ mod registration {
 ///
 /// Builds of one version differ by distribution: Ubuntu 26.04's has the Falco plugin's
 /// protocols, 24.04's does not. So the snapshot holds the union of the builds at its version,
-/// sorted. A tshark older than the snapshot's (the 4.4 floor) is not compared. The same version
-/// must list no protocol the snapshot lacks; a newer one means the snapshot is out of date.
+/// sorted. A tshark older than the snapshot's (the 4.4 floor) is not compared, nor is a
+/// development version (an odd minor number), which may list protocols no stable has yet. The
+/// same version must list no protocol the snapshot lacks; a newer one means the snapshot is out
+/// of date.
 /// `WIRDIGEN_BLESS=1` adds this build's protocols at the same version and starts over at a newer
 /// one (`make docker-refresh-protocols` blesses in each stable image).
 mod builtin_protocols {
@@ -508,6 +533,11 @@ mod builtin_protocols {
     fn parse_version(text: &str) -> [u32; 3] {
         let parts: Option<Vec<u32>> = text.split('.').map(|p| p.parse().ok()).collect();
         parts.and_then(|p| p.try_into().ok()).unwrap_or_else(|| panic!("cannot read a version from {text:?}"))
+    }
+
+    /// Whether `version` is a Wireshark development version: its minor number is odd.
+    fn is_development(version: &str) -> bool {
+        major_minor(version)[1] % 2 == 1
     }
 
     /// The Wireshark version in the snapshot's header.
@@ -566,7 +596,8 @@ mod builtin_protocols {
         let path = snapshot_path();
         let committed = fs::read_to_string(&path).unwrap();
         let committed_version = snapshot_version(&committed);
-        if parse_version(&version) < parse_version(committed_version) {
+        // A development build may list protocols no stable Wireshark has yet: never snapshot it.
+        if is_development(&version) || parse_version(&version) < parse_version(committed_version) {
             return;
         }
         let output = scratch.run("tshark", &["-G", "protocols"]);
@@ -584,6 +615,15 @@ mod builtin_protocols {
             "{out_of_date}, which also has:\n{}\nrun `make docker-refresh-protocols`",
             missing.join("\n")
         );
+    }
+
+    #[test]
+    fn odd_minor_versions_are_development_versions() {
+        assert!(is_development("4.7.4"));
+        assert!(is_development("4.9.0"));
+        assert!(!is_development("4.4.19"));
+        assert!(!is_development("4.6.9"));
+        assert!(!is_development("4.10.0"));
     }
 
     #[test]
