@@ -110,9 +110,9 @@
 .chat.cinfo { border-radius: 6px; background: #c7a13a; margin-top: -1px; }
 .chat.sel { box-shadow: 0 0 0 3px #ffd84d; }
 .cpal { margin-bottom: 4px; }
-.ccomment { position: absolute; left: calc(100% + 18px); top: 0; width: 220px; background: #fffbd1; color: #333; border: 1px solid #e0d48a; border-radius: 4px; padding: 5px 7px; font-size: 11px; font-weight: 400; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-.ccomment::before { content: ""; position: absolute; left: -18px; top: 12px; width: 18px; border-top: 1px dashed #c9b84a; }
-.ccomment.error b { color: var(--err); } .ccomment.warning b { color: var(--warn); }
+.cbubble { position: absolute; left: calc(100% + 18px); top: 0; width: 220px; background: #fffbd1; color: #333; border: 1px solid #e0d48a; border-radius: 4px; padding: 5px 7px; font-size: 11px; font-weight: 400; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.cbubble::before { content: ""; position: absolute; left: -18px; top: 12px; width: 18px; border-top: 1px dashed #c9b84a; }
+.cbubble.error b { color: var(--err); } .cbubble.warning b { color: var(--warn); }
 
 /* ---------- D: node graph */
 .vD { position: relative; height: 100%; display: flex; flex-direction: column; }

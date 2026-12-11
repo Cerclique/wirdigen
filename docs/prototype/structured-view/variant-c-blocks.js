@@ -32,7 +32,7 @@ VARIANTS.push({
         }
       },
     });
-    const comment = (id) => diagsFor(id).map((d) => h('div', { class: 'ccomment ' + d.sev }, h('b', {}, d.code), h('br'), d.msg));
+    const comment = (id) => diagsFor(id).map((d) => h('div', { class: 'cbubble ' + d.sev }, h('b', {}, d.code), h('br'), d.msg));
 
     const COLOR = { int: 'cint', float: 'cint', string: 'ctext', bytes: 'ctext', padding: 'cpad', bitfield: 'cbits', switch: 'cctl', struct: 'cstruct', typeref: 'ctype', bool: 'cint' };
     const color = (n) => isPadding(n) ? 'cpad' : n.cases ? 'cctl' : n.bits ? 'cbits' : n.fields ? 'cstruct' : isTypeRef(n) ? 'ctype' : COLOR[n.type?.replace(/\d+$/, '').replace(/^u/, '')] || 'cint';
