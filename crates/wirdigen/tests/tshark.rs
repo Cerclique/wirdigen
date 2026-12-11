@@ -512,8 +512,9 @@ mod registration {
 /// Builds of one version differ by distribution: Ubuntu 26.04's has the Falco plugin's
 /// protocols, 24.04's does not. So the snapshot holds the union of the builds at its version,
 /// sorted. A tshark older than the snapshot's (the 4.4 floor) is not compared, nor is a
-/// development version (an odd minor number), which may list protocols no stable has yet. The same version
-/// must list no protocol the snapshot lacks; a newer one means the snapshot is out of date.
+/// development version (an odd minor number), which may list protocols no stable has yet. The
+/// same version must list no protocol the snapshot lacks; a newer one means the snapshot is out
+/// of date.
 /// `WIRDIGEN_BLESS=1` adds this build's protocols at the same version and starts over at a newer
 /// one (`make docker-refresh-protocols` blesses in each stable image).
 mod builtin_protocols {
@@ -534,7 +535,7 @@ mod builtin_protocols {
         parts.and_then(|p| p.try_into().ok()).unwrap_or_else(|| panic!("cannot read a version from {text:?}"))
     }
 
-    /// Whether `version` is a Wireshark development release: its minor number is odd.
+    /// Whether `version` is a Wireshark development version: its minor number is odd.
     fn is_development(version: &str) -> bool {
         major_minor(version)[1] % 2 == 1
     }
