@@ -152,7 +152,7 @@ jobs:
           path: cli-assets
       # The action builds the Linux musl targets with cross; installing it here skips a `cargo install`.
       - if: runner.os == 'Linux'
-        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
         with:
           tool: cross
       # No Swatinem/rust-cache: release binaries build from a clean tree, like the published crates.
