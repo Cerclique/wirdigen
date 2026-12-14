@@ -1,4 +1,4 @@
-# tshark -G protocols, Wireshark 4.6.9: full name, short name, filter name
+# tshark -G protocols, Wireshark 4.6.10: full name, short name, filter name
 (Facebook) Zero Protocol	FBZERO	fb_zero
 .NET Message Framing Protocol	MC-NMF	mc-nmf
 .NET NegotiateStream Protocol	MS-NNS	ms-nns
@@ -2369,6 +2369,7 @@ PROFINET IO (Controller)	PNIO (Controller Interface)	pn_io_controller
 PROFINET IO (Device)	PNIO (Device Interface)	pn_io_device
 PROFINET IO (Implicit Ar)	PNIO (Implicit Ar)	pn_io_implicitar
 PROFINET IO (Parameter Server)	PNIO (Parameter Server Interface)	pn_io_parameterserver
+PROFINET IO (Station Info)	PNIO (Station Info)	pn_io_station_info
 PROFINET IO (Supervisor)	PNIO (Supervisor Interface)	pn_io_supervisor
 PROFINET IO (Time Aware Status)	PNIO (Time Aware Status)	pn_io_time_aware_status
 PROFINET MRP	PN-MRP	pn_mrp
