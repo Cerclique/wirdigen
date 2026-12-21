@@ -37,7 +37,7 @@ v1 delivers:
 - the `wirdigen-cli` crate, whose binary is `wirdigen`;
 - an mdBook user guide and format reference, docs.rs API docs and three example protocols.
 
-A WASM/npm surface comes after v1, as a third crate on top of the library (§14).
+The Wirdigen editor, a web and desktop application for writing Protocol Descriptions, gates `1.0.0` and ships with it from the same tags. It is specified in [`editor-spec.md`](editor-spec.md), and its UI is outside the semver contract of §13 ([ADR 0022](adr/0022-editor-gates-1-0-0-outside-semver.md)).
 
 ## 2. Domain model
 
@@ -572,7 +572,9 @@ There are two crates in one workspace, with one lockstep version:
 - `wirdigen`: the library. Parsing, validation, lowering, the emitter, the prelude, the schema and the renderer are all private modules of it.
 - `wirdigen-cli`: the CLI, binary `wirdigen`, installed with `cargo install wirdigen-cli`.
 
-Any later crate is named `wirdigen-<part>` (a WASM crate depends on `wirdigen`). A crate that a published crate depends on is published too and documented as an implementation detail.
+Any later crate is named `wirdigen-<part>`. A crate that a published crate depends on is published too and documented as an implementation detail.
+
+The editor adds a third, private crate, `wirdigen-wasm` (`publish = false`), which reaches the model through `wirdigen`'s off-by-default `unstable-editor` feature, outside semver ([ADR 0023](adr/0023-unstable-editor-feature-and-private-wasm-crate.md), [editor spec §4](editor-spec.md#4-wirdigen-wasm)).
 
 ### 7.2 Pipeline
 
@@ -913,7 +915,7 @@ Dropping a Wireshark version (after upstream end of life) and raising `rust-vers
 
 Not part of v1. Each item can come later as an additive (minor) change unless noted.
 
-- **WASM / npm surface**: a `wirdigen-wasm` crate on the library API, owning its own JSON shapes, possibly for a web editor. Its own effort after v1.
+- **A public WASM / npm surface**: the editor's `wirdigen-wasm` is private ([ADR 0023](adr/0023-unstable-editor-feature-and-private-wasm-crate.md)); publishing it with a stable JSON shape would be a minor addition. The editor itself is not later: it gates `1.0.0` ([`editor-spec.md`](editor-spec.md)).
 - **Other targets**: a C plugin or anything but Lua. It would need builds per Wireshark version and OS.
 - **Kaitai `.ksy` importer**.
 - **A JSON form of the description** for tools, or a second grammar front-end.
@@ -957,5 +959,6 @@ These are not open design questions, but the spec deliberately leaves them to th
 | Expression depth | [Deeply nested Expressions or Type chains abort the process](https://github.com/Cerclique/wirdigen/issues/191) | [0018](adr/0018-expression-depth-limit.md) |
 | Lua limits | [A Dissector with more than ~200 Fields or ~95 Types fails to load](https://github.com/Cerclique/wirdigen/issues/199) | [0019](adr/0019-generated-lua-within-lua-function-limits.md) |
 | Field depth | [Long chains of Types still overflow the stack in later passes](https://github.com/Cerclique/wirdigen/issues/207) | [0020](adr/0020-field-depth-limit.md) |
+| Editor | [Wirdigen editor](https://github.com/Cerclique/wirdigen/issues/252), indexed in [`editor-spec.md`](editor-spec.md#21-decision-index) | [0021](adr/0021-editor-in-this-repository.md)–[0026](adr/0026-the-yaml-text-is-the-editor-state.md) |
 
 Research notes behind the first three rows live in [`docs/research/`](research/).
