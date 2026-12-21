@@ -1,6 +1,6 @@
 # The library API is opaque, I/O-free and string-based
 
-v1 is a two-crate workspace: `wirdigen` and `wirdigen-cli` (ADR 0002). Parsing, validation, lowering, the emitter, the prelude, the schema and the renderer are private modules of `wirdigen`, not separate crates. A later WASM surface is a third crate that depends on `wirdigen`.
+v1 is a two-crate workspace: `wirdigen` and `wirdigen-cli` (ADR 0002). Parsing, validation, lowering, the emitter, the prelude, the schema and the renderer are private modules of `wirdigen`, not separate crates. A later WASM surface is a third crate that depends on `wirdigen`. (That crate is the editor's private `wirdigen-wasm`, which reaches the model through an off-by-default `unstable-editor` feature outside semver: ADR 0023. This ADR first placed it after v1; ADR 0022 makes the editor gate `1.0.0`.)
 
 The library never touches the filesystem or a terminal. It takes text and returns text:
 
@@ -24,7 +24,7 @@ impl Diagnostic { pub fn render(&self, source: &Source, options: &RenderOptions)
 - Under ADR 0001 the Rust API is small: four functions or methods, a handful of opaque types and one enum. Adding a format key, a Diagnostic or a prelude chunk never touches it.
 - The same code runs unchanged under WASM; the CLI owns reading files, writing the `.lua`, deciding colour from the TTY, and any JSON output.
 - `generate` returning a `String` keeps generation infallible (ADR 0010) and gives the CLI's up-to-date check the whole text to compare; a `generate_into(&mut impl fmt::Write)` can be added later if streaming ever matters.
-- Tools cannot inspect a description's Fields or Types through the library in v1.
+- Tools cannot inspect a description's Fields or Types through the library in v1. The editor is the one exception, through the `unstable-editor` feature, which is off by default and outside semver (ADR 0023).
 
 ## Considered Options
 

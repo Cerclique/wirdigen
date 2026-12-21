@@ -8,4 +8,10 @@ extend-exclude = [
   "docs/prototype/structured-view/core.js",
 ]
 
+[default]
+extend-ignore-re = [
+  # The editor spec misspells `switch:` on purpose to show an unrecognised key.
+  "`swtich:`",
+]
+
 [default.extend-words]
