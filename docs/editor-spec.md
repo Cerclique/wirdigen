@@ -1,6 +1,6 @@
 # Wirdigen editor specification
 
-> **Status: complete except §18.** Every other part below is decided. The user documentation waits for [What user documentation does the editor need, and where does it live?](https://github.com/Cerclique/wirdigen/issues/266).
+> **Status: complete.** Every part below is decided.
 
 This document describes the Wirdigen editor: an application for writing Protocol Descriptions, usable in the browser and as a desktop app. It is the destination of the [Wirdigen editor](https://github.com/Cerclique/wirdigen/issues/252) map and the input for breaking the editor into implementation tickets.
 
@@ -581,7 +581,45 @@ Left out on purpose: screenshot or visual-regression tests, coverage thresholds,
 
 ## 18. User documentation
 
-Not yet decided: [What user documentation does the editor need, and where does it live?](https://github.com/Cerclique/wirdigen/issues/266) is the map's last ticket. Already promised to it by other sections: the keyboard rules and shortcut table (§13.8), the outline-as-equivalent rule and an accessibility statement (§13.10), and the self-hosting examples (§14.4).
+The editor is documented in the book (spec §11), for people who don't know YAML or the format as much as for those who do. The book stays the one place for help text.
+
+### 18.1 The Editor part
+
+A top-level **Editor** part of `book/`, between "User guide" and "Format reference". It links to the Format reference and the Diagnostics index rather than repeating them. Its chapters, in order:
+
+1. **Getting started**: what the editor is, the web build and the desktop app, the window layout, New and Open example, and the walkthrough (§18.3).
+2. **Installing the desktop app**: the Linux packages and Windows installers, updates, the file association, the glibc floor (§15).
+3. **Self-hosting the web build**: the Release zip, the `ghcr.io` image, the `docker run`, Compose and reverse-proxy subpath examples, the recommended cache headers, and browser support: save in place in Chromium only, upload and Download elsewhere (§14).
+4. **Files**: Open, Save, Drafts and recovery, changes made on disk, Export Dissector, the save-with-errors prompt (§12).
+5. **The structured view**: the four lenses, the shared selection, the action menu and insert chips, what the views do while the YAML doesn't parse (§6–§8).
+6. **The YAML view**: completion, hover, go to definition, the Problems list (§10).
+7. **Diagnostics, quick fixes and Rename**: Diagnostics in each lens, Ctrl+., the "allow" fix, Rename with F2 and its Filter Name list (§9, §11). Each Diagnostic links to its Diagnostics index entry.
+8. **Keyboard and accessibility**: the keyboard rules, the shortcut table, the outline-as-equivalent rule and the accessibility statement (§13).
+
+### 18.2 Keeping it accurate
+
+- The text is the documentation. The only images are a **fixed set of about six screenshots**, the window layout and one per lens. A Playwright script opens files from `examples/` in the built `dist/` of the same ref and captures them during the Pages deploy, so `/` shows the tag and `/dev/` shows `main`. They are never committed and never compared; PR CI runs the script, so a broken capture fails the build. They are documentation, not the visual-regression tests §16.5 leaves out.
+- The **shortcut table** is generated from the keymap table the editor binds (§13.8) and included in the book, like `wirdigen --help` in the CLI chapter.
+
+### 18.3 Walkthrough
+
+Getting started builds the tutorial's UDP telemetry example (spec §11) in the structured view: New, the Fields, the enum, the bitfield, `info:`, the port Registration, then Export Dissector. It links to the YAML tutorial for the format's concepts instead of explaining them again, and its only images are those of §18.2. A **Playwright end-to-end test performs the same steps** and checks that the result validates and generates the same Dissector as `examples/telemetry`.
+
+### 18.4 Help in the editor
+
+- The **Help menu**: Editor guide (Getting started), Keyboard shortcuts (Ctrl+/, §13.8), Format reference, Diagnostics index, Report a problem (the bug-report form), Check for updates (desktop only, §15) and About (the version, linking to its changelog section).
+- Each lens's ⋯ action menu ends with **Help on this view**, which opens that lens's anchor in "The structured view".
+- Links follow §14.4. Apart from schema hover, Diagnostic messages and the shortcut panel, no help text lives in the app.
+
+### 18.5 When it is written
+
+- **Docs ship with the feature.** An early ticket creates the Editor part's eight chapters, the screenshot job and the generated shortcut table. From then on, every implementation ticket that changes what users see updates its chapter in the same PR, as part of being done.
+- One last ticket before `1.0.0` reviews the whole part and writes the **accessibility statement**: the WCAG 2.2 AA target, what was tested, and the known issues from the manual screen-reader pass (§13.10).
+
+### 18.6 Elsewhere
+
+- The README gets a short Editor paragraph: what it is, with links to the install and self-hosting chapters.
+- `docs/CONTRIBUTING.md` gets the same-PR rule of §18.5 and how to run the screenshot script locally.
 
 ## 19. Out of scope
 
@@ -625,4 +663,4 @@ These are not open design questions, but this spec leaves them to the implementa
 | Testing and CI | [What is the editor's testing strategy and which CI jobs run it?](https://github.com/Cerclique/wirdigen/issues/276), [Should Linux test jobs run on a self-hosted runner, and how?](https://github.com/Cerclique/wirdigen/issues/278) | — |
 | Accessibility | [How is the structured view used by keyboard and assistive technology?](https://github.com/Cerclique/wirdigen/issues/277) | — |
 | Repository, release and semver | [Wirdigen editor](https://github.com/Cerclique/wirdigen/issues/252) (decided while charting) | [0021](adr/0021-editor-in-this-repository.md), [0022](adr/0022-editor-gates-1-0-0-outside-semver.md) |
-| User documentation | [What user documentation does the editor need, and where does it live?](https://github.com/Cerclique/wirdigen/issues/266) (open) | — |
+| User documentation | [What user documentation does the editor need, and where does it live?](https://github.com/Cerclique/wirdigen/issues/266) | — |
