@@ -32,11 +32,11 @@ jobs:
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
       - run: cargo doc --workspace --no-deps --locked
 
+  # Linux only (spec §10.9). The single-entry matrix keeps the required check name `test (ubuntu-latest)`.
   test:
     strategy:
-      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
