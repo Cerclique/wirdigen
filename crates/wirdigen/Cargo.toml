@@ -21,6 +21,6 @@ schemars = { version = "1.2.3", default-features = false, features = ["derive", 
 serde_json = "1.0.154"
 
 [dev-dependencies]
-jsonschema = { version = "0.64.0", default-features = false }
+jsonschema = { version = "0.66.1", default-features = false }
 proptest = { version = "1.11.0", default-features = false, features = ["std"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
